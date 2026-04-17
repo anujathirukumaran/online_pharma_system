@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PharmaPlus - Online Pharmacy</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <i class="fas fa-pills"></i>
+      <span>PharmaPlus</span>
+    </div>
+    <div class="nav-search">
+      <input type="text" id="searchInput" placeholder="Search medicines..." />
+      <button onclick="searchMedicines()"><i class="fas fa-search"></i></button>
+    </div>
+    <div class="nav-actions">
+      <button class="btn-icon" onclick="showCart()">
+        <i class="fas fa-shopping-cart"></i>
+        <span class="badge" id="cartBadge">0</span>
+      </button>
+      <div id="authButtons">
+        <button class="btn-outline" onclick="showPage('login')">Login</button>
+        <button class="btn-primary" onclick="showPage('register')">Register</button>
+      </div>
+      <div id="userMenu" style="display:none">
+        <span id="userName" class="user-name"></span>
+        <button class="btn-outline" onclick="showPage('orders')">My Orders</button>
+        <button id="adminBtn" style="display:none" class="btn-outline" onclick="showPage('admin')">Admin</button>
+        <button class="btn-danger" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Pages -->
+  <main id="app">
+
+    <!-- Home Page -->
+    <div id="page-home" class="page active">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="hero-content">
+          <h1>Your Health, <span>Our Priority</span></h1>
+          <p>Order medicines online with fast delivery. Trusted by thousands of customers.</p>
+          <div class="hero-stats">
+            <div><strong>500+</strong><span>Medicines</span></div>
+            <div><strong>24/7</strong><span>Support</span></div>
+            <div><strong>Fast</strong><span>Delivery</span></div>
+          </div>
+          <button class="btn-primary btn-lg" onclick="document.getElementById('medicines-section').scrollIntoView({behavior:'smooth'})">
+            Shop Now <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+        <div class="hero-image">
+          <div class="hero-icon-wrap">
+            <i class="fas fa-clinic-medical"></i>
+          </div>
+        </div>
+      </section>
+
+      <!-- Categories -->
+      <section class="section">
+        <h2 class="section-title">Browse by Category</h2>
+        <div class="categories-grid" id="categoriesGrid"></div>
+      </section>
+
+      <!-- Medicines -->
+      <section class="section" id="medicines-section">
+        <div class="section-header">
+          <h2 class="section-title">Available Medicines</h2>
+          <select id="categoryFilter" onchange="filterByCategory()" class="filter-select">
+            <option value="">All Categories</option>
+          </select>
+        </div>
+        <div class="medicines-grid" id="medicinesGrid"></div>
+      </section>
+    </div>
+
+    <!-- Login Page -->
+    <div id="page-login" class="page">
+      <div class="auth-container">
+        <div class="auth-card">
+          <div class="auth-header">
+            <i class="fas fa-pills"></i>
+            <h2>Welcome Back</h2>
+            <p>Sign in to your account</p>
+          </div>
+          <form onsubmit="login(event)">
+            <div class="form-group">
+              <label>Email Address</label>
+              <div class="input-icon">
+                <i class="fas fa-envelope"></i>
+                <input type="email" id="loginEmail" placeholder="Enter your email" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <div class="input-icon">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="loginPassword" placeholder="Enter your password" required />
+              </div>
+            </div>
+            <div id="loginError" class="error-msg"></div>
+            <button type="submit" class="btn-primary btn-full">Sign In</button>
+          </form>
+          <p class="auth-switch">Don't have an account? <a onclick="showPage('register')">Register</a></p>
+          <div class="demo-creds">
+            <p><strong>Demo Admin:</strong> admin@pharma.com / admin123</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Register Page -->
+    <div id="page-register" class="page">
+      <div class="auth-container">
+        <div class="auth-card">
+          <div class="auth-header">
+            <i class="fas fa-user-plus"></i>
+            <h2>Create Account</h2>
+            <p>Join PharmaPlus today</p>
+          </div>
+          <form onsubmit="register(event)">
+            <div class="form-group">
+              <label>Full Name</label>
+              <div class="input-icon">
+                <i class="fas fa-user"></i>
+                <input type="text" id="regName" placeholder="Enter your name" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Email Address</label>
+              <div class="input-icon">
+                <i class="fas fa-envelope"></i>
+                <input type="email" id="regEmail" placeholder="Enter your email" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <div class="input-icon">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="regPassword" placeholder="Create a password" required />
+              </div>
+            </div>
+            <div id="regError" class="error-msg"></div>
+            <button type="submit" class="btn-primary btn-full">Create Account</button>
+          </form>
+          <p class="auth-switch">Already have an account? <a onclick="showPage('login')">Sign In</a></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cart Page -->
+    <div id="page-cart" class="page">
+      <div class="container">
+        <h2 class="page-title"><i class="fas fa-shopping-cart"></i> Your Cart</h2>
+        <div class="cart-layout">
+          <div id="cartItems" class="cart-items"></div>
+          <div class="cart-summary" id="cartSummary"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Orders Page -->
+    <div id="page-orders" class="page">
+      <div class="container">
+        <h2 class="page-title"><i class="fas fa-box"></i> My Orders</h2>
+        <div id="ordersList"></div>
+      </div>
+    </div>
+
+    <!-- Admin Page -->
+    <div id="page-admin" class="page">
+      <div class="container">
+        <h2 class="page-title"><i class="fas fa-cog"></i> Admin Dashboard</h2>
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="admin-tabs">
+          <button class="tab-btn active" onclick="switchTab('medicines')">Medicines</button>
+          <button class="tab-btn" onclick="switchTab('orders')">Orders</button>
+        </div>
+        <div id="tab-medicines" class="tab-content active">
+          <button class="btn-primary" onclick="showMedicineModal()"><i class="fas fa-plus"></i> Add Medicine</button>
+          <div id="adminMedicinesList" class="admin-table-wrap"></div>
+        </div>
+        <div id="tab-orders" class="tab-content">
+          <div id="adminOrdersList" class="admin-table-wrap"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Cart Sidebar -->
+  <div id="cartSidebar" class="cart-sidebar">
+    <div class="sidebar-header">
+      <h3><i class="fas fa-shopping-cart"></i> Cart</h3>
+      <button onclick="closeCart()"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="sidebarCartItems" class="sidebar-cart-items"></div>
+    <div class="sidebar-footer">
+      <div class="cart-total">Total: <strong id="sidebarTotal">$0.00</strong></div>
+      <button class="btn-primary btn-full" onclick="proceedToCheckout()">Checkout</button>
+    </div>
+  </div>
+  <div id="cartOverlay" class="overlay" onclick="closeCart()"></div>
+
+  <!-- Medicine Modal -->
+  <div id="medicineModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add Medicine</h3>
+        <button onclick="closeModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <form onsubmit="saveMedicine(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Name</label>
+            <input type="text" id="medName" required />
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <input type="text" id="medCategory" required />
+          </div>
+          <div class="form-group">
+            <label>Price ($)</label>
+            <input type="number" id="medPrice" step="0.01" required />
+          </div>
+          <div class="form-group">
+            <label>Stock</label>
+            <input type="number" id="medStock" required />
+          </div>
+          <div class="form-group full-width">
+            <label>Description</label>
+            <textarea id="medDescription" rows="2"></textarea>
+          </div>
+          <div class="form-group full-width">
+            <label>Image URL</label>
+            <input type="text" id="medImage" />
+          </div>
+          <div class="form-group">
+            <label>
+              <input type="checkbox" id="medPrescription" />
+              Prescription Required
+            </label>
+          </div>
+        </div>
+        <input type="hidden" id="editMedId" />
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn-primary">Save Medicine</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div id="modalOverlay" class="overlay" onclick="closeModal()"></div>
+
+  <!-- Checkout Modal -->
+  <div id="checkoutModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Complete Order</h3>
+        <button onclick="closeCheckout()"><i class="fas fa-times"></i></button>
+      </div>
+      <form onsubmit="placeOrder(event)">
+        <div class="form-group">
+          <label>Delivery Address</label>
+          <textarea id="deliveryAddress" rows="3" placeholder="Enter your full delivery address" required></textarea>
+        </div>
+        <div class="order-summary-box" id="checkoutSummary"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" onclick="closeCheckout()">Cancel</button>
+          <button type="submit" class="btn-primary">Place Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div id="checkoutOverlay" class="overlay" onclick="closeCheckout()"></div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <i class="fas fa-pills"></i>
+        <span>PharmaPlus</span>
+        <p>Your trusted online pharmacy</p>
+      </div>
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <a onclick="showPage('home')">Home</a>
+        <a onclick="showPage('login')">Login</a>
+        <a onclick="showPage('register')">Register</a>
+      </div>
+      <div class="footer-contact">
+        <h4>Contact</h4>
+        <p><i class="fas fa-phone"></i> +1 800-PHARMA</p>
+        <p><i class="fas fa-envelope"></i> support@pharmaplus.com</p>
+        <p><i class="fas fa-clock"></i> 24/7 Support</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2024 PharmaPlus. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
